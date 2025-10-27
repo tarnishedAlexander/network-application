@@ -1,0 +1,39 @@
+version: '3.7'
+
+services:
+  ubuntu20:
+    image: ubuntu:20.04
+    container_name: ubuntu20
+    tty: true
+    stdin_open: true
+    ports:
+      - "445:445"
+    networks:
+      mynet:
+        ipv4_address: 172.28.1.10
+    volumes:
+      - ./media:/media  # Carpeta host relativa
+
+  plex:
+    image: plexinc/pms-docker
+    container_name: plex
+    ports:
+      - "32400:32400"  # Expone puerto
+    environment:
+      - PLEX_CLAIM=claim-HrarLMyLyZZmY_YiwfjS
+      - TZ=America/Argentina/Buenos_Aires
+    volumes:
+      - ./plex-config:/config
+      - ./media:/data
+    restart: unless-stopped
+    depends_on:
+      - ubuntu20
+    networks:
+      - mynet
+
+networks:
+  mynet:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
